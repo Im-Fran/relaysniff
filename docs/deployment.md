@@ -19,8 +19,8 @@ Worker, domain and rate limiter. The website of the development build still show
 ## Publish
 
 ```bash
-scripts/release-tag.sh 1.0.0 --dev --push   # development
-scripts/release-tag.sh 1.0.0 --push         # production
+pnpm release 1.0.0 --dev --push   # development
+pnpm release 1.0.0 --push         # production
 ```
 
 The script tags the tip of `dev`, asks before pushing, and the workflow checks the tag again.

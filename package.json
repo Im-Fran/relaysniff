@@ -11,6 +11,8 @@
     "build": "vike build",
     "preview": "vike build && vike preview",
     "data": "node scripts/pipeline/build.ts",
+    "smoke": "node scripts/smoke.mjs",
+    "release": "node scripts/release-tag.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
