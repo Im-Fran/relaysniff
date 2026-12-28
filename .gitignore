@@ -3,6 +3,7 @@ dist
 .wrangler
 public/lists
 public/data
+public/version.json
 data
 .claude/worktrees
 .superpowers
