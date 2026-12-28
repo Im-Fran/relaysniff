@@ -1,6 +1,6 @@
 # Design: public IP list service (VPN, proxy, hosting, Tor)
 
-Status: **approved on 2026-12-28, on Workers Paid**. Changes made the same day: the service is called `relaysniff` (`relaysniff.franciscosolis.cl`), the website is in English with Spanish under `/es`, it has light and dark mode, and the home page uses the “Swarm” design with three.js. Research dated 2026-12-28.
+Status: **approved on 2026-12-28, on Workers Paid**. Changes made the same day: the service is called `relaysniff` (`relaysniff.franciscosolis.cl`), the website is in English with Spanish under `/es`, it has light and dark mode, and the home page uses the “Swarm” design with three.js. Research dated 2026-12-28. Deployment later moved to tags; see [deployment.md](../../deployment.md).
 
 ## 1. Goal
 

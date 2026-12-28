@@ -31,16 +31,9 @@ pnpm build && ./smoke.sh
 
 ## Deployment
 
-`.github/workflows/update.yml` refreshes the data every 3 hours. If a source fails or falls behind, it publishes the last
-good version and the job ends in error so GitHub notifies you. It only deploys when the repository variable
-`DEPLOY_ENABLED` is `true`. Before the first deployment:
-
-1. Turn on Workers Paid and set a spending limit (the design suggests US$5).
-2. Create the zone's rate limiting rule: path `/api/v1/check`, 30 requests per 10 s per IP, block for 10 s.
-3. Save `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets, and set `DEPLOY_ENABLED`.
-
-`wrangler.jsonc` already routes `relaysniff.franciscosolis.cl`. `workers_dev` is off on purpose: that URL would bypass the
-firewall rule.
+Only tags publish: `vX.Y.Z` to production and `vX.Y.Z.dev` to development (`scripts/release-tag.sh`). Every 3 hours the
+live production version is redeployed with fresh data. Destinations, rollback and one-time setup are in
+[docs/deployment.md](docs/deployment.md).
 
 ## Licenses
 
