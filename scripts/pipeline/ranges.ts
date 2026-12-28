@@ -1,5 +1,5 @@
-import { CATEGORIES, type Category } from '../lib/index.ts'
-import { formatIp, parseIp, SPECIAL_V4_CIDRS, SPECIAL_V6_CIDRS } from '../lib/ip.ts'
+import { CATEGORIES, type Category } from '../../shared/index.ts'
+import { formatIp, parseIp, SPECIAL_V4_CIDRS, SPECIAL_V6_CIDRS } from '../../shared/ip.ts'
 
 /** Address range, both ends included. */
 export type Range = { v: 4 | 6; start: bigint; end: bigint }

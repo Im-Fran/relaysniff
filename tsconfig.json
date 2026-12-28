@@ -14,5 +14,5 @@
     "resolveJsonModule": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["env.d.ts", "lib", "pipeline", "pages", "test", "vite.config.ts"]
+  "include": ["+server.ts", "components", "pages", "scripts", "server", "shared", "tests", "vite.config.ts"]
 }

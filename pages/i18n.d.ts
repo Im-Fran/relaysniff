@@ -1,4 +1,4 @@
-import type { Locale } from '../lib/i18n.ts'
+import type { Locale } from '../shared/i18n.ts'
 
 declare global {
   namespace Vike {

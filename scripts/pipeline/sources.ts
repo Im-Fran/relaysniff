@@ -1,5 +1,5 @@
-import { isPublic, parseIp } from '../lib/ip.ts'
-import type { Category } from '../lib/index.ts'
+import { isPublic, parseIp } from '../../shared/ip.ts'
+import type { Category } from '../../shared/index.ts'
 import { coverage, merge, parseCidr, SPECIAL, subtract, type Range } from './ranges.ts'
 
 export type SourceName = Category

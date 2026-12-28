@@ -1,6 +1,6 @@
 import { usePageContext } from 'vike-react/usePageContext'
-import { LOCALES, localizedPath } from '../lib/i18n.ts'
-import { SITE_URL } from '../lib/site.ts'
+import { LOCALES, localizedPath } from '../shared/i18n.ts'
+import { SITE_URL } from '../shared/site.ts'
 
 // Before first paint, so the chosen theme does not flash.
 const applyTheme = `try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}`

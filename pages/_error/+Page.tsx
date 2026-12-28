@@ -1,5 +1,5 @@
 import { usePageContext } from 'vike-react/usePageContext'
-import { useI18n } from '../useI18n.ts'
+import { useI18n } from '../../components/useI18n.ts'
 
 export default function Page() {
   const { is404 } = usePageContext()

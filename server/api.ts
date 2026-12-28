@@ -1,8 +1,8 @@
 /** Public API. The checked IP is never logged: no `console.*` allowed here. */
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
-import type { Index } from './index.ts'
-import { formatIp, isPublic, parseIp } from './ip.ts'
+import type { Index } from '../shared/index.ts'
+import { formatIp, isPublic, parseIp } from '../shared/ip.ts'
 
 const MAX_BODY = 256
 

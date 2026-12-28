@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { flatten, merge, parseCidr, subtract, toCidrs } from '../pipeline/ranges.ts'
+import { flatten, merge, parseCidr, subtract, toCidrs } from '../scripts/pipeline/ranges.ts'
 
 const r = (s: string) => parseCidr(s)!
 

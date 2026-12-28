@@ -1,4 +1,4 @@
-import { SITE_URL } from '../../lib/site.ts'
+import { SITE_URL } from '../../shared/site.ts'
 
 export const curl = `curl ${SITE_URL}/api/v1/check -d '{"ip":"185.220.101.1"}'`
 

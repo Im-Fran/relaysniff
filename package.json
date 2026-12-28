@@ -10,7 +10,7 @@
     "dev": "vike dev",
     "build": "vike build",
     "preview": "vike build && vike preview",
-    "data": "node pipeline/build.ts",
+    "data": "node scripts/pipeline/build.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { parseCidr, toCidrs, type Range } from '../pipeline/ranges.ts'
-import { parseOpenAsn, parseProxies, parseTor, validate } from '../pipeline/sources.ts'
+import { parseCidr, toCidrs, type Range } from '../scripts/pipeline/ranges.ts'
+import { parseOpenAsn, parseProxies, parseTor, validate } from '../scripts/pipeline/sources.ts'
 
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8')
 const cidrs = (ranges: Range[]) => ranges.flatMap(toCidrs)

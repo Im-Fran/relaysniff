@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { localizedPath, messages, splitLocale } from '../lib/i18n.ts'
+import { localizedPath, messages, splitLocale } from '../shared/i18n.ts'
 
 describe('i18n', () => {
   test('English is the default and Spanish lives under /es', () => {
