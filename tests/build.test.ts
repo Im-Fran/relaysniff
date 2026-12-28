@@ -102,10 +102,14 @@ describe('build', () => {
     expect(read('lists/v1/tor.txt')).not.toContain('\n64.0.0.0/32\n')
     expect(lookup('64.1.0.9')).toEqual(['vpn'])
     expect(read('lists/v1/vpn.txt')).not.toContain('192.168.')
+    expect(JSON.parse(read('data/allow.json'))).toEqual([[4, '1073741824', '1073741825']])
   }, 30_000)
 
   test('aborts on an invalid override line', async () => {
     writeFileSync(join(overridesDir, 'add.txt'), 'vpns 1.0.0.0/24\n')
+    await expect(run()).rejects.toThrow(/add\.txt/)
+    // Report categories are never added by hand.
+    writeFileSync(join(overridesDir, 'add.txt'), 'bot 1.0.0.0/24\n')
     await expect(run()).rejects.toThrow(/add\.txt/)
   }, 30_000)
 

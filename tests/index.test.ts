@@ -45,3 +45,10 @@ describe('index', () => {
     expect(() => decodeIndex(wrongMagic.buffer as ArrayBuffer)).toThrow()
   })
 })
+
+describe('report categories', () => {
+  test('use the bits after the source categories', () => {
+    const bytes = encodeIndex([{ v: 4, start: 1n, end: 1n, mask: 0b110001 }], new Date('2026-12-28T12:00:00Z'))
+    expect(decodeIndex(bytes.buffer as ArrayBuffer).lookup({ v: 4, n: 1n })).toEqual(['tor', 'bot', 'spam'])
+  })
+})

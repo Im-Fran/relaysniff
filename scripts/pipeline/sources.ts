@@ -1,8 +1,8 @@
 import { isPublic, parseIp } from '../../shared/ip.ts'
-import type { Category } from '../../shared/index.ts'
+import type { SourceCategory } from '../../shared/index.ts'
 import { coverage, merge, parseCidr, SPECIAL, subtract, type Range } from './ranges.ts'
 
-export type SourceName = Category
+export type SourceName = SourceCategory
 export type ProxyHistory = Record<string, number>
 
 const PROXY_TTL = 7 * 86400

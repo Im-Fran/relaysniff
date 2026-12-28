@@ -100,9 +100,9 @@ export default function Page() {
                 <td>
                   <a href={`/lists/v1/${category}.txt`}>{category}.txt</a>
                 </td>
-                <td>{info ? info.ranges.toLocaleString(locale) : '…'}</td>
+                <td>{info ? info.ranges.toLocaleString(locale) : meta ? '—' : '…'}</td>
                 <td>
-                  {info ? date(info.updated_at) : '…'}
+                  {info ? date(info.updated_at) : meta ? '—' : '…'}
                   {info?.stale && ` (${t.home.failing})`}
                 </td>
               </tr>

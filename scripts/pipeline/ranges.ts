@@ -1,4 +1,4 @@
-import { CATEGORIES, type Category } from '../../shared/index.ts'
+import { SOURCE_CATEGORIES, type SourceCategory } from '../../shared/index.ts'
 import { formatIp, parseIp, SPECIAL_V4_CIDRS, SPECIAL_V6_CIDRS } from '../../shared/ip.ts'
 
 /** Address range, both ends included. */
@@ -51,11 +51,11 @@ export function subtract(ranges: Range[], remove: Range[]): Range[] {
 }
 
 /** Turns the per-category lists into disjoint segments carrying a category mask. */
-export function flatten(byCategory: Record<Category, Range[]>): Segment[] {
+export function flatten(byCategory: Record<SourceCategory, Range[]>): Segment[] {
   const out: Segment[] = []
   for (const v of [4, 6] as const) {
     const flips = new Map<bigint, number>()
-    CATEGORIES.forEach((category, bit) => {
+    SOURCE_CATEGORIES.forEach((category, bit) => {
       for (const range of merge(byCategory[category])) {
         if (range.v !== v) continue
         for (const point of [range.start, range.end + 1n]) flips.set(point, (flips.get(point) ?? 0) ^ (1 << bit))

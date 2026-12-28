@@ -49,6 +49,8 @@ const en = {
     proxy: 'Open proxy seen in the last 7 days',
     vpn: 'Network of a known VPN provider',
     hosting: 'Data center, cloud or content network',
+    bot: 'Reported as a bot in the last 24 hours',
+    spam: 'Reported for spam in the last 24 hours',
   },
   notFound: {
     missing: 'That page does not exist',
@@ -99,6 +101,8 @@ const es: typeof en = {
     proxy: 'Proxy abierto visto en los últimos 7 días',
     vpn: 'Red de un proveedor de VPN conocido',
     hosting: 'Centro de datos, nube o red de contenido',
+    bot: 'Reportada como bot en las últimas 24 horas',
+    spam: 'Reportada por spam en las últimas 24 horas',
   },
   notFound: {
     missing: 'Esa página no existe',

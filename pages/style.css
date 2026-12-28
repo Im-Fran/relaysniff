@@ -12,6 +12,8 @@
   --proxy: light-dark(#c9134a, #ff7394);
   --vpn: light-dark(#007464, #3fd6bd);
   --hosting: light-dark(#9a5600, #ffb95c);
+  --bot: light-dark(#1d4ed8, #6fa8ff);
+  --spam: light-dark(#3f6d0a, #b4e45f);
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
 }
 :root[data-theme='light'] { color-scheme: light; }
