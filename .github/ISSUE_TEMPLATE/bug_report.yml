@@ -1,0 +1,27 @@
+name: Bug report
+description: The website, the API or the lists behave differently than they should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: This report is **public**. For a wrong listing use the false positive template instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen
+      options: [API, Website, Downloadable lists, Documentation, Somewhere else]
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
