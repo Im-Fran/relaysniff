@@ -207,8 +207,16 @@ describe('index cache', () => {
 describe('configuration', () => {
   test('only the API route runs the Worker', () => {
     const { assets } = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'))
-    expect(assets.run_worker_first).toEqual(['/api/v1/check'])
+    expect(assets.run_worker_first).toEqual(['/api/v1/check', '/api/v1/reports', '/lists/v1/bot.txt', '/lists/v1/spam.txt'])
     expect(assets.not_found_handling).toBe('404-page')
+  })
+
+  test('each environment has its own reports storage and limiters', () => {
+    const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'))
+    const ids = (c: typeof config) => [c.d1_databases[0].database_id, c.kv_namespaces[0].id, ...c.ratelimits.map((l: { namespace_id: string }) => l.namespace_id)]
+    expect(new Set([...ids(config), ...ids(config.env.dev)]).size).toBe(10)
+    expect(config.env.dev.vars).toEqual(config.vars)
+    expect(config.triggers).toEqual({ crons: ['*/5 * * * *'] })
   })
 
   test('groups IPv6 callers by /64', () => {
