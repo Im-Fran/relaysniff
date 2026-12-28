@@ -98,7 +98,7 @@ jobs:
           printf '{"version":"%s","tag":"%s","commit":"%s"}\n' "${version%.dev}" "$TAG" "$(git rev-parse HEAD)" > public/version.json
           if [ "$TARGET" = development ]; then export CLOUDFLARE_ENV=dev; fi
           pnpm build
-      - run: ./smoke.sh
+      - run: ./scripts/smoke.sh
 
       # The data branch is shared state: only production writes it.
       - name: Save the data

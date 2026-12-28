@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { parseIp } from '../lib/ip.ts'
-import { decodeIndex, encodeIndex } from '../lib/index.ts'
-import { flatten, parseCidr } from '../pipeline/ranges.ts'
+import { parseIp } from '../shared/ip.ts'
+import { decodeIndex, encodeIndex } from '../shared/index.ts'
+import { flatten, parseCidr } from '../scripts/pipeline/ranges.ts'
 
 const r = (s: string) => parseCidr(s)!
 const updatedAt = new Date('2026-12-28T12:00:00Z')

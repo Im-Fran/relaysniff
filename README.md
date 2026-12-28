@@ -19,14 +19,17 @@ pnpm data       # downloads the sources and generates public/
 pnpm dev
 pnpm test
 pnpm typecheck
-pnpm build && ./smoke.sh
+pnpm build && ./scripts/smoke.sh
 ```
 
 | Folder | Contents |
 |---|---|
-| `lib/` | IP parsing, binary index, API and translations |
-| `pipeline/` | Download, validation and generation of the lists |
-| `pages/` | Website and Worker (`+server.ts`), built with Vike |
+| `pages/` | Vike routes; `+server.ts` at the root is the Worker entry |
+| `server/` | Worker only: Hono app and public API |
+| `shared/` | IP parsing, binary index, translations and site constants, with no runtime imports |
+| `components/` | React components and hooks |
+| `scripts/` | `pipeline/` downloads, validates and generates the lists; release and smoke scripts |
+| `tests/` | Vitest |
 | `overrides/` | `allow.txt` (false positives) and `add.txt` (missing networks) |
 
 ## Deployment

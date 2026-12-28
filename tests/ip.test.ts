@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatIp, isPublic, parseIp } from '../lib/ip.ts'
+import { formatIp, isPublic, parseIp } from '../shared/ip.ts'
 
 describe('ip', () => {
   test('parses v4, mapped v4 and v6', () => {

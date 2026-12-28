@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { CATEGORIES, type Category } from '../../lib/index.ts'
+import { CATEGORIES, type Category } from '../shared/index.ts'
 
 type Word = [text: string, color: '--muted' | `--${Category}`]
 

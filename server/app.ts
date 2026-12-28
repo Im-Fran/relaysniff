@@ -1,9 +1,8 @@
 import vike from '@vikejs/hono'
 import { Hono } from 'hono'
 import { env } from 'cloudflare:workers'
-import type { Server } from 'vike/types'
-import { cacheValue, createApi } from '../lib/api.ts'
-import { decodeIndex, type Index } from '../lib/index.ts'
+import { cacheValue, createApi } from './api.ts'
+import { decodeIndex, type Index } from '../shared/index.ts'
 
 // The index is cached per isolate. Every data update is a new deployment.
 async function fetchIndex(): Promise<Index> {
@@ -21,4 +20,4 @@ app.route('/', createApi({
   limit: async (key) => (await env.API_LIMITER.limit({ key })).success,
 }))
 
-export default { fetch: app.fetch } satisfies Server
+export { app }

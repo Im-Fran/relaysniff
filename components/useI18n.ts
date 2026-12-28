@@ -1,5 +1,5 @@
 import { usePageContext } from 'vike-react/usePageContext'
-import { DEFAULT_LOCALE, localizedPath, messages } from '../lib/i18n.ts'
+import { DEFAULT_LOCALE, localizedPath, messages } from '../shared/i18n.ts'
 
 export function useI18n() {
   const pageContext = usePageContext()

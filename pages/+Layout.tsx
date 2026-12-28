@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { usePageContext } from 'vike-react/usePageContext'
-import { localizedPath } from '../lib/i18n.ts'
-import { REPO_URL } from '../lib/site.ts'
-import { useI18n } from './useI18n.ts'
+import { localizedPath } from '../shared/i18n.ts'
+import { REPO_URL } from '../shared/site.ts'
+import { useI18n } from '../components/useI18n.ts'
 import '@fontsource-variable/sora'
 import './style.css'
 

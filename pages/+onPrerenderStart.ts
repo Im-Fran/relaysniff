@@ -1,5 +1,5 @@
 import type { PrerenderContext } from 'vike/types'
-import { LOCALES, localizedPath } from '../lib/i18n.ts'
+import { LOCALES, localizedPath } from '../shared/i18n.ts'
 
 // Every page is generated once per language.
 export async function onPrerenderStart(prerenderContext: PrerenderContext) {

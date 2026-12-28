@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { decodeIndex } from '../lib/index.ts'
-import { parseIp } from '../lib/ip.ts'
+import { decodeIndex } from '../shared/index.ts'
+import { parseIp } from '../shared/ip.ts'
 import { fileURLToPath } from 'node:url'
-import { build, readOverrides } from '../pipeline/build.ts'
-import type { SourceName } from '../pipeline/sources.ts'
+import { build, readOverrides } from '../scripts/pipeline/build.ts'
+import type { SourceName } from '../scripts/pipeline/sources.ts'
 
 const v4 = (n: number) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.')
 const many = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))

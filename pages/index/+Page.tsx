@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
-import { CATEGORIES, type Category } from '../../lib/index.ts'
-import { CATEGORY_NAMES, REPO_URL } from '../../lib/site.ts'
-import { useI18n } from '../useI18n.ts'
-import { Swarm } from './Swarm.tsx'
+import { CATEGORIES, type Category } from '../../shared/index.ts'
+import { CATEGORY_NAMES, REPO_URL } from '../../shared/site.ts'
+import { useI18n } from '../../components/useI18n.ts'
+import { Swarm } from '../../components/Swarm.tsx'
 
 type Result = { ip: string; listed: boolean; categories: Category[] }
 type Meta = { categories: Record<string, { updated_at: string; ranges: number; stale: boolean }> }

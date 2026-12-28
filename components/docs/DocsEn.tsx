@@ -1,6 +1,6 @@
-import { CATEGORIES } from '../../lib/index.ts'
-import { messages } from '../../lib/i18n.ts'
-import { REPO_URL } from '../../lib/site.ts'
+import { CATEGORIES } from '../../shared/index.ts'
+import { messages } from '../../shared/i18n.ts'
+import { REPO_URL } from '../../shared/site.ts'
 import { curl, java, javascript, python, response } from './examples.ts'
 
 export function DocsEn() {

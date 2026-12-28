@@ -3,8 +3,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
-import { CATEGORIES, encodeIndex } from '../lib/index.ts'
-import { SITE_URL } from '../lib/site.ts'
+import { CATEGORIES, encodeIndex } from '../../shared/index.ts'
+import { SITE_URL } from '../../shared/site.ts'
 import { coverage, flatten, merge, parseCidr, SPECIAL, subtract, toCidrs, type Range } from './ranges.ts'
 import { parseOpenAsn, parseProxies, parseTor, validate, type Previous, type ProxyHistory, type SourceName } from './sources.ts'
 
@@ -172,7 +172,7 @@ export function readOverrides(dir: string) {
 }
 
 if (import.meta.main) {
-  const root = fileURLToPath(new URL('..', import.meta.url))
+  const root = fileURLToPath(new URL('../..', import.meta.url))
   const result = await build({
     fetch,
     now: new Date(),

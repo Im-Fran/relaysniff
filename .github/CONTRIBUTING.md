@@ -3,7 +3,7 @@
 ## Ground rules
 
 - **Checked IP addresses are never stored or logged.** No `console.*` in Worker code.
-- **Only sources whose license allows redistribution**, each one attributed in `pipeline/notice.txt`.
+- **Only sources whose license allows redistribution**, each one attributed in `scripts/pipeline/notice.txt`.
 - **Never publish an empty or unvalidated list.** A failing source keeps its last good version.
 - **API v1 is stable.** Fields and categories are only added.
 - **Few dependencies.** Prefer the platform and the standard library.
@@ -24,16 +24,16 @@ pnpm dev
 | --- | --- |
 | `pnpm test` | Unit tests |
 | `pnpm typecheck` | Type check |
-| `pnpm build && ./smoke.sh` | Build and check the Worker end to end (needs `pnpm data` first) |
+| `pnpm build && ./scripts/smoke.sh` | Build and check the Worker end to end (needs `pnpm data` first) |
 
 CI runs the tests, the type check and the build.
 
 ## Where things live
 
-`lib/` IP parsing, index, API and translations · `pipeline/` data build · `pages/` website and Worker ·
-`overrides/` manual corrections.
+`pages/` routes · `server/` Worker only · `shared/` pure code · `components/` React ·
+`scripts/` data pipeline and release scripts · `tests/` · `overrides/` manual corrections.
 
-The website is in English with a Spanish translation: any text you add goes in both (`lib/i18n.ts`, `pages/docs/`).
+The website is in English with a Spanish translation: any text you add goes in both (`shared/i18n.ts`, `components/docs/`).
 
 ## Branches and commits
 

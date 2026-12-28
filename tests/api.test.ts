@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { cacheValue, createApi, rateKey } from '../lib/api.ts'
-import { decodeIndex, encodeIndex } from '../lib/index.ts'
-import { flatten, parseCidr } from '../pipeline/ranges.ts'
+import { cacheValue, createApi, rateKey } from '../server/api.ts'
+import { decodeIndex, encodeIndex } from '../shared/index.ts'
+import { flatten, parseCidr } from '../scripts/pipeline/ranges.ts'
 
 const r = (s: string) => parseCidr(s)!
 const index = decodeIndex(

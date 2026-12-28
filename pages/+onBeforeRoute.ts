@@ -1,6 +1,6 @@
 import { modifyUrl } from 'vike/modifyUrl'
 import type { PageContext } from 'vike/types'
-import { splitLocale } from '../lib/i18n.ts'
+import { splitLocale } from '../shared/i18n.ts'
 
 export function onBeforeRoute(pageContext: PageContext) {
   const { locale, pathname } = splitLocale(pageContext.urlParsed.pathname)

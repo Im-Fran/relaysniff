@@ -14,7 +14,7 @@
 
 - [ ] `pnpm test` passes
 - [ ] `pnpm typecheck` passes
-- [ ] `pnpm build && ./smoke.sh` passes
+- [ ] `pnpm build && ./scripts/smoke.sh` passes
 
 ## Screenshots
 
