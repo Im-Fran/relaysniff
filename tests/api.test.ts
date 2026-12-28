@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { cacheValue, createApi, rateKey } from '../server/api.ts'
 import { decodeIndex, encodeIndex } from '../shared/index.ts'
+import { sha256, type Db } from '../server/reports.ts'
+import { testDb } from './d1.ts'
 import { flatten, parseCidr } from '../scripts/pipeline/ranges.ts'
 
 const r = (s: string) => parseCidr(s)!
@@ -63,6 +65,88 @@ describe('POST /api/v1/check', () => {
     expect(preflight.headers.get('access-control-allow-origin')).toBe('*')
     expect((await api.request('/api/v1/check?ip=8.8.8.8')).status).toBe(405)
     expect((await api.request('/api/v2/check')).status).toBe(404)
+  })
+})
+
+describe('POST /api/v1/reports', () => {
+  const body = '{"ip":"203.0.114.7","category":"bot"}'
+
+  async function setup(over: Partial<NonNullable<Parameters<typeof createApi>[0]['reports']>> = {}) {
+    const db = testDb()
+    await db.prepare('INSERT INTO accounts (id, created_at, banned) VALUES (1, 0, 0), (2, 0, 1)').bind().run()
+    for (const [token, id] of [['rs_good', 1], ['rs_banned', 2]] as const)
+      await db.prepare('INSERT INTO tokens (hash, account_id, name, created_at) VALUES (?, ?, ?, 0)').bind(await sha256(token), id, 't').run()
+    const calls: string[] = []
+    const app = createApi({
+      loadIndex: async () => index,
+      limit: async () => true,
+      reports: {
+        db, secret: 'secret', now: () => new Date('2026-12-28T12:00:00Z'),
+        limitCaller: async () => true,
+        limitAccount: async (key) => { calls.push(key); return true },
+        ...over,
+      },
+    })
+    const send = (payload = body, token: string | null = 'rs_good') =>
+      app.request('/api/v1/reports', {
+        method: 'POST', body: payload,
+        headers: { 'cf-connecting-ip': '198.18.5.5', ...(token && { Authorization: `Bearer ${token}` }) },
+      })
+    const rows = async () => (await db.prepare('SELECT ip, category, reporter, network FROM reports').bind().all<Record<string, string>>()).results
+    return { app, send, rows, calls }
+  }
+  const expectError = async (response: Response, status: number, code: string) => {
+    expect(response.status).toBe(status)
+    expect(await response.json()).toMatchObject({ error: { code } })
+  }
+
+  test('stores the report of a token holder, limited per account', async () => {
+    const { send, rows, calls } = await setup()
+    const response = await send()
+    expect(response.status).toBe(202)
+    expect(await response.json()).toEqual({ accepted: true })
+    expect(calls).toEqual(['a:1'])
+    const [row] = await rows()
+    expect(row).toMatchObject({ ip: '203.0.114.7', category: 'bot', reporter: 'a:1' })
+    expect(row!.network).toMatch(/^[0-9a-f]{64}$/)
+  })
+
+  test('an IPv4-mapped address is the IPv4 address', async () => {
+    const { send, rows } = await setup()
+    await send('{"ip":"::ffff:203.0.114.7","category":"spam"}')
+    expect((await rows())[0]).toMatchObject({ ip: '203.0.114.7' })
+  })
+
+  test('rejects missing, unknown and banned tokens without spending the account limit', async () => {
+    const { send, calls, rows } = await setup()
+    for (const token of [null, 'nope', 'rs_banned']) await expectError(await send(body, token), 401, 'invalid_token')
+    expect(calls).toEqual([])
+    expect(await rows()).toEqual([])
+  })
+
+  test('rejects addresses that are not public and unknown categories', async () => {
+    const { send } = await setup()
+    for (const ip of ['10.0.0.1', 'x']) await expectError(await send(JSON.stringify({ ip, category: 'bot' })), 400, 'invalid_ip')
+    await expectError(await send('no-json'), 400, 'invalid_ip')
+    await expectError(await send('{"ip":"203.0.114.7","category":"vpn"}'), 400, 'invalid_category')
+  })
+
+  test('limits by caller and by account', async () => {
+    for (const over of [{ limitCaller: async () => false }, { limitAccount: async () => false }]) {
+      const response = await (await setup(over)).send()
+      expect(response.headers.get('retry-after')).toBe('60')
+      await expectError(response, 429, 'rate_limited')
+    }
+  })
+
+  test('answers 503 without storage or without the secret', async () => {
+    const broken: Db = { prepare: () => { throw new Error('down') } }
+    for (const over of [{ db: broken }, { secret: undefined }]) await expectError(await (await setup(over)).send(), 503, 'reports_unavailable')
+  })
+
+  test('only takes POST', async () => {
+    const { app } = await setup()
+    await expectError(await app.request('/api/v1/reports'), 405, 'method_not_allowed')
   })
 })
 

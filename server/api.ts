@@ -1,8 +1,9 @@
 /** Public API. The checked IP is never logged: no `console.*` allowed here. */
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
-import type { Index } from '../shared/index.ts'
+import { REPORT_CATEGORIES, type Index, type ReportCategory } from '../shared/index.ts'
 import { formatIp, isPublic, parseIp } from '../shared/ip.ts'
+import { accountForToken, hmac, reportKey, saveReport, type Db } from './reports.ts'
 
 const MAX_BODY = 256
 
@@ -38,10 +39,30 @@ async function readBody(request: Request): Promise<string | null> {
   return text
 }
 
-const fail = (c: Context, status: 400 | 404 | 405 | 429 | 503, code: string, message: string) =>
+/** The body as a JSON object; empty when it is too long or not an object. */
+async function readJson(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const value = JSON.parse((await readBody(request)) ?? '') as unknown
+    return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
+  } catch {
+    return {}
+  }
+}
+
+const fail = (c: Context, status: 400 | 401 | 404 | 405 | 429 | 503, code: string, message: string) =>
   c.json({ error: { code, message } }, status)
 
-export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: string) => Promise<boolean> }) {
+export type Reports = {
+  db: Db
+  /** Keys the hash of reporter networks. Without it nothing is stored. */
+  secret: string | undefined
+  /** Runs before the token lookup, so bad tokens cannot hammer the database. */
+  limitCaller: (key: string) => Promise<boolean>
+  limitAccount: (key: string) => Promise<boolean>
+  now: () => Date
+}
+
+export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: string) => Promise<boolean>; reports?: Reports }) {
   const app = new Hono()
 
   app.use('/api/*', cors({ origin: '*', allowMethods: ['POST', 'OPTIONS'], allowHeaders: ['Content-Type'], exposeHeaders: ['Retry-After'] }))
@@ -51,12 +72,7 @@ export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: 
       c.header('Retry-After', '60')
       return fail(c, 429, 'rate_limited', 'Too many requests. Download the lists if you need more volume.')
     }
-    let ip: unknown
-    try {
-      ip = (JSON.parse((await readBody(c.req.raw)) ?? '') as { ip?: unknown } | null)?.ip
-    } catch {
-      ip = undefined
-    }
+    const { ip } = await readJson(c.req.raw)
     const parsed = typeof ip === 'string' ? parseIp(ip) : null
     if (!parsed) return fail(c, 400, 'invalid_ip', 'Send a JSON body like {"ip":"203.0.113.7"} with a valid IPv4 or IPv6 address.')
 
@@ -67,6 +83,44 @@ export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: 
   })
 
   app.all('/api/v1/check', (c) => {
+    c.header('Allow', 'POST, OPTIONS')
+    return fail(c, 405, 'method_not_allowed', 'Use POST.')
+  })
+  app.post('/api/v1/reports', async (c) => {
+    const unavailable = () => fail(c, 503, 'reports_unavailable', 'Reports are unavailable, try again later.')
+    const limited = () => {
+      c.header('Retry-After', '60')
+      return fail(c, 429, 'rate_limited', 'Too many reports. The limit is 60 per minute per account.')
+    }
+    try {
+      const { reports } = deps
+      if (!reports?.secret) return unavailable()
+      const caller = rateKey(c.req.header('cf-connecting-ip'))
+      if (!(await reports.limitCaller(caller))) return limited()
+
+      const token = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '')?.[1]
+      const accountId = token ? await accountForToken(reports.db, token) : null
+      if (accountId === null) return fail(c, 401, 'invalid_token', 'Send a valid token as "Authorization: Bearer <token>".')
+      if (!(await reports.limitAccount(`a:${accountId}`))) return limited()
+
+      const { ip, category } = await readJson(c.req.raw)
+      const parsed = typeof ip === 'string' ? parseIp(ip) : null
+      if (!parsed || !isPublic(parsed)) return fail(c, 400, 'invalid_ip', 'Send a public IPv4 or IPv6 address.')
+      if (!REPORT_CATEGORIES.includes(category as ReportCategory)) return fail(c, 400, 'invalid_category', 'Use "bot" or "spam".')
+
+      await saveReport(reports.db, {
+        ip: reportKey(parsed),
+        category: category as ReportCategory,
+        accountId,
+        network: await hmac(reports.secret, caller),
+        now: reports.now(),
+      })
+      return c.json({ accepted: true }, 202)
+    } catch {
+      return unavailable()
+    }
+  })
+  app.all('/api/v1/reports', (c) => {
     c.header('Allow', 'POST, OPTIONS')
     return fail(c, 405, 'method_not_allowed', 'Use POST.')
   })
