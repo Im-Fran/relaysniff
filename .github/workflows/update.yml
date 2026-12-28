@@ -1,0 +1,79 @@
+name: Update data
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Source whose sudden change is accepted as the new baseline
+        type: choice
+        options: ['', tor, proxy, vpn, hosting]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Any other branch would publish unreviewed code.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Restore the last good version (data branch)
+        run: |
+          if git ls-remote --exit-code --heads origin data > /dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add -B data data FETCH_HEAD
+          elif [ $? -eq 2 ]; then
+            git worktree add --orphan -b data data
+          else
+            exit 1
+          fi
+
+      - run: pnpm test
+      - run: pnpm typecheck
+
+      - run: pnpm data | tee "$RUNNER_TEMP/data.log"
+        shell: bash
+        env:
+          ACCEPT_SOURCE: ${{ inputs.accept }}
+
+      - name: Save the data
+        run: |
+          cd data
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "data: update $(date -u +%FT%RZ)" || exit 0
+          git push origin data
+
+      - run: pnpm build
+      - run: ./smoke.sh
+
+      - name: Deploy
+        if: vars.DEPLOY_ENABLED == 'true'
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # Runs last so a failure notifies (GitHub email) without blocking publication.
+      - name: Report failing or outdated sources
+        run: |
+          if ! grep -qF '{"failed":[],"stale":[]}' "$RUNNER_TEMP/data.log"; then
+            echo "::error::Some sources are failing or outdated: $(tail -1 "$RUNNER_TEMP/data.log")"
+            exit 1
+          fi
