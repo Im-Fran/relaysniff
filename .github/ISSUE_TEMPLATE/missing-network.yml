@@ -1,0 +1,25 @@
+name: Missing network
+description: A VPN, proxy or other network that is not on the lists
+title: "Missing network: "
+labels: [missing-network]
+body:
+  - type: input
+    id: cidr
+    attributes:
+      label: IP or range (CIDR)
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [tor, proxy, vpn, hosting]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How it can be verified
+      description: Provider documentation, WHOIS records or another public source.
+    validations:
+      required: true

@@ -1,0 +1,21 @@
+name: False positive
+description: An IP or network is listed and should not be
+title: "False positive: "
+labels: [false-positive]
+body:
+  - type: markdown
+    attributes:
+      value: This report is **public**. Do not post your users' IP addresses next to names or other personal data.
+  - type: input
+    id: ip
+    attributes:
+      label: IP or range (CIDR)
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why it should not be listed
+      description: For example, who owns the network and what it is used for.
+    validations:
+      required: true
