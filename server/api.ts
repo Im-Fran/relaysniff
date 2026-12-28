@@ -13,6 +13,16 @@ export function cacheValue<T>(load: () => Promise<T>): () => Promise<T> {
   return async () => (value ??= await load())
 }
 
+/** Like `cacheValue`, but loads again once the value is older than `ms`. */
+export function cacheFor<T>(load: () => Promise<T>, ms: number, clock: () => number = Date.now): () => Promise<T> {
+  let cached: { value: T; at: number } | undefined
+  return async () => {
+    if (cached && clock() - cached.at < ms) return cached.value
+    cached = { value: await load(), at: clock() }
+    return cached.value
+  }
+}
+
 export function rateKey(ip: string | undefined): string {
   const parsed = parseIp(ip ?? '')
   if (!parsed) return 'unknown'
@@ -62,7 +72,13 @@ export type Reports = {
   now: () => Date
 }
 
-export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: string) => Promise<boolean>; reports?: Reports }) {
+export function createApi(deps: {
+  loadIndex: () => Promise<Index>
+  limit: (key: string) => Promise<boolean>
+  reports?: Reports
+  loadReports?: () => Promise<Index | null>
+  loadList?: (category: ReportCategory) => Promise<string | null>
+}) {
   const app = new Hono()
 
   app.use('/api/*', cors({ origin: '*', allowMethods: ['POST', 'OPTIONS'], allowHeaders: ['Content-Type'], exposeHeaders: ['Retry-After'] }))
@@ -77,7 +93,9 @@ export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: 
     if (!parsed) return fail(c, 400, 'invalid_ip', 'Send a JSON body like {"ip":"203.0.113.7"} with a valid IPv4 or IPv6 address.')
 
     const index = await deps.loadIndex()
-    const categories = isPublic(parsed) ? index.lookup(parsed) : []
+    // Reports only add: without them the check still answers.
+    const reported = await deps.loadReports?.().catch(() => null)
+    const categories = isPublic(parsed) ? [...index.lookup(parsed), ...(reported?.lookup(parsed) ?? [])] : []
     c.header('Cache-Control', 'no-store')
     return c.json({ ip: formatIp(parsed), listed: categories.length > 0, categories, data_updated_at: index.updatedAt.toISOString() })
   })
@@ -86,6 +104,18 @@ export function createApi(deps: { loadIndex: () => Promise<Index>; limit: (key: 
     c.header('Allow', 'POST, OPTIONS')
     return fail(c, 405, 'method_not_allowed', 'Use POST.')
   })
+  for (const category of REPORT_CATEGORIES) {
+    app.get(`/lists/v1/${category}.txt`, async (c) => {
+      const list = await deps.loadList?.(category).catch(() => null)
+      // `public/_headers` does not reach Worker responses.
+      c.header('Access-Control-Allow-Origin', '*')
+      c.header('X-Content-Type-Options', 'nosniff')
+      if (list == null) return fail(c, 503, 'reports_unavailable', 'Reports are unavailable, try again later.')
+      c.header('Cache-Control', 'public, max-age=60')
+      return c.text(list)
+    })
+  }
+
   app.post('/api/v1/reports', async (c) => {
     const unavailable = () => fail(c, 503, 'reports_unavailable', 'Reports are unavailable, try again later.')
     const limited = () => {

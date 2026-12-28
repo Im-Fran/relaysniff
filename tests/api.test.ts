@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { cacheValue, createApi, rateKey } from '../server/api.ts'
+import { cacheFor, cacheValue, createApi, rateKey } from '../server/api.ts'
 import { decodeIndex, encodeIndex } from '../shared/index.ts'
 import { sha256, type Db } from '../server/reports.ts'
 import { testDb } from './d1.ts'
@@ -147,6 +147,48 @@ describe('POST /api/v1/reports', () => {
   test('only takes POST', async () => {
     const { app } = await setup()
     await expectError(await app.request('/api/v1/reports'), 405, 'method_not_allowed')
+  })
+})
+
+describe('reported IPs', () => {
+  const reports = decodeIndex(
+    encodeIndex(['185.220.101.9', '203.0.114.7'].map((ip) => ({ v: 4 as const, start: r(ip).start, end: r(ip).start, mask: 1 << 4 })).sort((a, b) => Number(a.start - b.start)), new Date())
+      .buffer as ArrayBuffer,
+  )
+  const make = (over: Partial<Parameters<typeof createApi>[0]>) => createApi({ loadIndex: async () => index, limit: async () => true, ...over })
+  const check = async (app: ReturnType<typeof make>, ip: string) => (await post(JSON.stringify({ ip }), app)).json()
+
+  test('are added to the check, keeping the date of the base data', async () => {
+    const app = make({ loadReports: async () => reports })
+    expect(await check(app, '185.220.101.9')).toMatchObject({ categories: ['hosting', 'bot'], data_updated_at: '2026-12-28T12:00:00.000Z' })
+    expect(await check(app, '203.0.114.7')).toMatchObject({ listed: true, categories: ['bot'] })
+  })
+
+  test('never make the check fail', async () => {
+    for (const loadReports of [async () => null, async (): Promise<never> => { throw new Error('corrupt') }])
+      expect(await check(make({ loadReports }), '185.220.101.9')).toMatchObject({ categories: ['hosting'] })
+  })
+
+  test('are served as lists', async () => {
+    const response = await make({ loadList: async (category) => `# ${category}\n` }).request('/lists/v1/spam.txt')
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toMatch(/^text\/plain/)
+    expect(response.headers.get('access-control-allow-origin')).toBe('*')
+    expect(await response.text()).toBe('# spam\n')
+    expect((await make({ loadList: async () => null }).request('/lists/v1/bot.txt')).status).toBe(503)
+  })
+
+  test('are cached for a while, including their absence', async () => {
+    let time = 0
+    let calls = 0
+    const load = cacheFor(async () => (calls++, null), 60_000, () => time)
+    await load()
+    time = 59_999
+    await load()
+    expect(calls).toBe(1)
+    time = 60_000
+    await load()
+    expect(calls).toBe(2)
   })
 })
 
