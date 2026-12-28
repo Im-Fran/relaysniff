@@ -53,7 +53,8 @@ For an immediate return to the previous upload, without rebuilding:
 pnpm exec wrangler rollback --name relaysniff
 ```
 
-There is no database and no migration. The binary index is built and read by the same tag.
+The binary index is built and read by the same tag. Reports live in D1; its migrations only add, so an older tag
+keeps working on the newer schema.
 
 ## One-time setup
 
@@ -69,3 +70,37 @@ There is no database and no migration. The binary index is built and read by the
    by path, so it covers both destinations.
 
 Do not connect Workers Builds or any other integration to this repository: it would publish twice.
+6. **Reports storage.** Create it, then replace the placeholder ids in `wrangler.jsonc` with the ones printed. A
+   deployment fails until they are real.
+
+   ```bash
+   pnpm exec wrangler d1 create relaysniff-reports
+   pnpm exec wrangler d1 create relaysniff-dev-reports
+   pnpm exec wrangler kv namespace create relaysniff-reports
+   pnpm exec wrangler kv namespace create relaysniff-dev-reports
+   ```
+
+7. **Reports credentials.** Add Account · **D1 · Edit** to the API token. Set a long random secret in both environments;
+   without it `/api/v1/reports` answers 503.
+
+   ```bash
+   pnpm exec wrangler secret put REPORT_HMAC_SECRET
+   pnpm exec wrangler secret put REPORT_HMAC_SECRET --env dev
+   ```
+
+## Reports
+
+The listing rule is in the `REPORT_*` variables of `wrangler.jsonc`.
+
+Issue a token (each one is a separate reporter, so give one per person, not one per server):
+
+```bash
+node scripts/create-token.ts "name"
+```
+
+Ban an account, which also removes its weight from the lists:
+
+```bash
+pnpm exec wrangler d1 execute DB --remote --config wrangler.jsonc --command "SELECT t.name, t.account_id FROM tokens t"
+pnpm exec wrangler d1 execute DB --remote --config wrangler.jsonc --command "UPDATE accounts SET banned = 1 WHERE id = 1"
+```

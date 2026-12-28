@@ -9,6 +9,10 @@ export const response = `{
   "data_updated_at": "2026-12-28T12:00:00.000Z"
 }`
 
+export const report = `curl ${SITE_URL}/api/v1/reports \\
+  -H 'Authorization: Bearer rs_your_token' \\
+  -d '{"ip":"203.0.114.7","category":"bot"}'`
+
 export const javascript = `const response = await fetch('${SITE_URL}/api/v1/check', {
   method: 'POST',
   body: JSON.stringify({ ip: '185.220.101.1' }),

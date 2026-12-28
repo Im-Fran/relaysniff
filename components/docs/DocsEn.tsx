@@ -1,13 +1,13 @@
 import { CATEGORIES } from '../../shared/index.ts'
 import { messages } from '../../shared/i18n.ts'
 import { REPO_URL } from '../../shared/site.ts'
-import { curl, java, javascript, python, response } from './examples.ts'
+import { curl, java, javascript, python, report, response } from './examples.ts'
 
 export function DocsEn() {
   return (
     <>
       <h1>Documentation</h1>
-      <p className="lead">No sign-up and no key. Version 1 of the API is stable.</p>
+      <p className="lead">Checking needs no sign-up and no key. Version 1 of the API is stable.</p>
 
       <h2>Check an IP</h2>
       <p>
@@ -55,6 +55,44 @@ export function DocsEn() {
         </tbody>
       </table>
 
+      <h2>Report an IP</h2>
+      <p>
+        <code>POST /api/v1/reports</code> with a token. For now tokens are issued by hand; there is no sign-up yet.
+      </p>
+      <pre>{report}</pre>
+      <p>
+        <code>category</code> is <code>bot</code> or <code>spam</code>. The address must be public; IPv6 is reported and listed per /64. The answer is <code>202 {'{"accepted":true}'}</code> and does not say whether the address is listed. The limit is 60 reports per minute per account.
+      </p>
+      <h3>When an address gets listed</h3>
+      <p>
+        When, within 24 hours, at least 5 reporters on different networks report it and the total reaches 10, counting anonymous networks. It drops out when the reports stop. The list is rebuilt every 5 minutes and is also at <a href="/lists/v1/bot.txt">bot.txt</a> and <a href="/lists/v1/spam.txt">spam.txt</a>. These are community signals, not proof.
+      </p>
+      <h3>Report errors</h3>
+      <table>
+        <tbody>
+          <tr>
+            <td><code>400 invalid_ip</code></td>
+            <td>Not a public IPv4 or IPv6 address.</td>
+          </tr>
+          <tr>
+            <td><code>400 invalid_category</code></td>
+            <td>The category is not <code>bot</code> or <code>spam</code>.</td>
+          </tr>
+          <tr>
+            <td><code>401 invalid_token</code></td>
+            <td>Missing, unknown or revoked token.</td>
+          </tr>
+          <tr>
+            <td><code>429 rate_limited</code></td>
+            <td>You went over the limit. Wait as long as Retry-After says.</td>
+          </tr>
+          <tr>
+            <td><code>503 reports_unavailable</code></td>
+            <td>Reports cannot be taken right now.</td>
+          </tr>
+        </tbody>
+      </table>
+
       <h2>Limits</h2>
       <p>
         120 checks per minute and 30 every 10 seconds per source IP (IPv6 is grouped by /64 for the per-minute limit). The 10-second cut is applied by the firewall and answers 429
@@ -83,7 +121,7 @@ export function DocsEn() {
 
       <h2>Privacy</h2>
       <p>
-        The IP you check only lives in memory while we answer: there is no database and no application log. Cloudflare, which hosts the service, processes the traffic and sees the
+        The IP you check only lives in memory while we answer: it is not stored and there is no application log. Addresses you report are stored for up to 7 days, with a keyed hash of the network you report from. Cloudflare, which hosts the service, processes the traffic and sees the
         address you call from. If you do not want to send your users' addresses, use the lists.
       </p>
 

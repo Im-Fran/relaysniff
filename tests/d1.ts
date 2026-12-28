@@ -3,11 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import type { Db } from '../server/reports.ts'
 
-export function testDb(): Db {
+export function testDb(): Db & { exec(sql: string): void } {
   const db = new DatabaseSync(':memory:')
   const dir = new URL('../migrations/', import.meta.url)
   for (const file of readdirSync(dir).sort()) db.exec(readFileSync(new URL(file, dir), 'utf8'))
   return {
+    exec: (sql) => db.exec(sql),
     prepare: (sql) => ({
       bind: (...values) => {
         const statement = db.prepare(sql)
