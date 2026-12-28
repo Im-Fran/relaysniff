@@ -19,7 +19,7 @@ pnpm data       # downloads the sources and generates public/
 pnpm dev
 pnpm test
 pnpm typecheck
-pnpm build && ./scripts/smoke.sh
+pnpm build && pnpm smoke
 ```
 
 | Folder | Contents |
@@ -34,7 +34,7 @@ pnpm build && ./scripts/smoke.sh
 
 ## Deployment
 
-Only tags publish: `vX.Y.Z` to production and `vX.Y.Z.dev` to development (`scripts/release-tag.sh`). Every 3 hours the
+Only tags publish: `vX.Y.Z` to production and `vX.Y.Z.dev` to development (`scripts/release-tag.mjs`). Every 3 hours the
 live production version is redeployed with fresh data. Destinations, rollback and one-time setup are in
 [docs/deployment.md](docs/deployment.md).
 

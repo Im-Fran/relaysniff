@@ -29,5 +29,5 @@ jobs:
           fi
           # Ask production what it runs, not for the highest tag: that would undo a rollback.
           tag=$(curl -fsS --retry 3 https://relaysniff.franciscosolis.cl/version.json | jq -r .tag)
-          [ "$(bash scripts/resolve-target.sh "$tag")" = production ] || { echo "::error::Unexpected live version"; exit 1; }
+          [ "$(node scripts/resolve-target.mjs "$tag")" = production ] || { echo "::error::Unexpected live version"; exit 1; }
           gh workflow run deploy.yml --ref "$tag"

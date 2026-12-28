@@ -31,7 +31,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           [ "$GITHUB_REF_TYPE" = tag ] || { echo "::error::Run this workflow on a tag, not on a branch"; exit 1; }
-          target=$(bash scripts/resolve-target.sh "$TAG")
+          target=$(node scripts/resolve-target.mjs "$TAG")
           git merge-base --is-ancestor HEAD origin/dev || { echo "::error::$TAG is not on dev"; exit 1; }
           echo "target=$target" >> "$GITHUB_OUTPUT"
 
@@ -98,7 +98,7 @@ jobs:
           printf '{"version":"%s","tag":"%s","commit":"%s"}\n' "${version%.dev}" "$TAG" "$(git rev-parse HEAD)" > public/version.json
           if [ "$TARGET" = development ]; then export CLOUDFLARE_ENV=dev; fi
           pnpm build
-      - run: ./scripts/smoke.sh
+      - run: pnpm smoke
 
       # The data branch is shared state: only production writes it.
       - name: Save the data

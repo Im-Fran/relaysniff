@@ -24,7 +24,7 @@ pnpm dev
 | --- | --- |
 | `pnpm test` | Unit tests |
 | `pnpm typecheck` | Type check |
-| `pnpm build && ./scripts/smoke.sh` | Build and check the Worker end to end (needs `pnpm data` first) |
+| `pnpm build && pnpm smoke` | Build and check the Worker end to end (needs `pnpm data` first) |
 
 CI runs the tests, the type check and the build.
 
