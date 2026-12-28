@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+public/lists
+public/data
+data
+.claude/worktrees
+.superpowers
+worker-configuration.d.ts
