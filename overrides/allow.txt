@@ -1,0 +1,2 @@
+# Accepted false positives: removed from every category.
+# Format: CIDR   # reason

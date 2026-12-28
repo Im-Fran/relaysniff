@@ -1,0 +1,7 @@
+ip_version,start_ip,end_ip,asn,as_org,category,network_role,bad_asn,vpn_provider,mobile_carrier,enterprise_gw,cdn,hosting_extra,vpn_range,datacenter_range,core_verdict,core_sources
+4,1.0.0.0,1.0.0.255,13335,Cloudflare,hosting,major_transit,0,0,0,0,1,0,0,0,hosting,asn_cdn|asn_category
+4,1.0.1.0,1.0.1.255,13335,Cloudflare,hosting,major_transit,0,0,0,0,1,0,0,0,hosting,asn_cdn
+4,1.0.4.0,1.0.7.255,38803,,isp,stub,0,0,0,0,0,0,0,0,residential_isp,asn_category
+4,10.0.0.0,10.0.0.255,64512,Private,hosting,stub,0,0,0,0,0,0,0,0,hosting,asn_category
+4,2.0.0.0,2.0.0.127,9009,"M247, Ltd",hosting,stub,0,1,0,0,0,0,1,0,vpn,x4b_vpn
+6,2606:4700::,2606:4700:ffff:ffff:ffff:ffff:ffff:ffff,13335,Cloudflare,hosting,major_transit,0,0,0,0,1,0,0,0,hosting,asn_cdn

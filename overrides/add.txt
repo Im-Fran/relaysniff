@@ -1,0 +1,2 @@
+# Missing networks.
+# Format: category CIDR   # reason      (category: tor, proxy, vpn, hosting)

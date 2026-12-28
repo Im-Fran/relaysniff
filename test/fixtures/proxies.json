@@ -1,0 +1,1 @@
+[{"protocol":"socks5","host":"46.242.19.30","port":1080,"exit_ip":"46.242.19.30"},{"protocol":"http","host":"5.5.5.5","port":80,"exit_ip":"5.5.5.9"},{"protocol":"http","host":"127.0.0.1","port":80,"exit_ip":"127.0.0.1"},{"protocol":"http","host":"x","port":1,"exit_ip":null}]
