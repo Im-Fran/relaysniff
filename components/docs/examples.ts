@@ -31,7 +31,7 @@ def load(name):
     # Cloudflare may reject urllib's default User-Agent
     request = urllib.request.Request(f"${SITE_URL}/lists/v1/{name}.txt", headers={"User-Agent": "my-project/1.0"})
     with urllib.request.urlopen(request) as r:
-        return [ipaddress.ip_network(l) for l in r.read().decode().split() if "/" in l and l[0] != "#"]
+        return [ipaddress.ip_network(l) for l in r.read().decode().splitlines() if l and l[0] != "#"]
 
 tor = load("tor")
 print(any(ipaddress.ip_address("185.220.101.1") in net for net in tor))`
