@@ -73,7 +73,7 @@ So anonymous reports help but never list an IP alone. All numbers are Worker var
 - IPv6 reports are stored and listed per **/64** *(proposed)*: bots rotate addresses inside it.
 - One row per (reported IP, category, reporter): reporting again only refreshes its date.
 - Nothing else expires entries: when the 24 h count falls below the rule, the next cron removes the IP.
-- `overrides/allow.txt` always wins. The pipeline publishes it as `data/allow.bin`, and the cron skips any reported address or /64 that overlaps it.
+- `overrides/allow.txt` always wins. The pipeline publishes it as `data/allow.json`, and the cron skips any reported address or /64 that overlaps it.
 - A share of installations ("90%") is not used: most servers never see a given IP.
 
 ## 6. API
