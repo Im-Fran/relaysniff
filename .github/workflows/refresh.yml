@@ -1,0 +1,33 @@
+name: Refresh data
+
+# Every 3 hours, redeploys the version that is live in production with fresh data. It never publishes new code.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # starts deploy.yml on the live tag
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Redeploy the live version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git tag --list 'v*' | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::Nothing released yet"
+            exit 0
+          fi
+          # Ask production what it runs, not for the highest tag: that would undo a rollback.
+          tag=$(curl -fsS --retry 3 https://relaysniff.franciscosolis.cl/version.json | jq -r .tag)
+          [ "$(bash scripts/resolve-target.sh "$tag")" = production ] || { echo "::error::Unexpected live version"; exit 1; }
+          gh workflow run deploy.yml --ref "$tag"

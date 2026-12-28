@@ -1,0 +1,144 @@
+name: Deploy
+
+# Only tags publish: vX.Y.Z to production, vX.Y.Z.dev to development. See docs/deployment.md.
+on:
+  push:
+    tags: ['v[0-9]*']
+  # Run it again on a tag: redeploy, roll back, or refresh the data (`gh workflow run deploy.yml --ref v1.2.3`).
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: Source whose sudden change is accepted as the new baseline
+        type: choice
+        options: ['', tor, proxy, vpn, hosting]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      target: ${{ steps.target.outputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the tag and its commit
+        id: target
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          [ "$GITHUB_REF_TYPE" = tag ] || { echo "::error::Run this workflow on a tag, not on a branch"; exit 1; }
+          target=$(bash scripts/resolve-target.sh "$TAG")
+          git merge-base --is-ancestor HEAD origin/dev || { echo "::error::$TAG is not on dev"; exit 1; }
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # production saves the data branch
+    environment:
+      name: ${{ needs.resolve.outputs.target }}
+      url: ${{ needs.resolve.outputs.target == 'production' && 'https://relaysniff.franciscosolis.cl' || 'https://relaysniff-dev.franciscosolis.cl' }}
+    concurrency:
+      group: deploy-${{ needs.resolve.outputs.target }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ needs.resolve.outputs.target }}
+      TAG: ${{ github.ref_name }}
+      URL: ${{ needs.resolve.outputs.target == 'production' && 'https://relaysniff.franciscosolis.cl' || 'https://relaysniff-dev.franciscosolis.cl' }}
+    steps:
+      - name: Check the credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::Missing CLOUDFLARE_API_TOKEN in the $TARGET environment (Account > Workers Scripts: Edit, Zone franciscosolis.cl > Workers Routes: Edit)"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID in the $TARGET environment"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+
+      # Manual corrections are data, not code: they apply without a new release.
+      - name: Take the corrections from dev
+        run: |
+          git fetch --depth=1 origin dev
+          git checkout FETCH_HEAD -- overrides
+
+      - name: Restore the last good version (data branch)
+        run: |
+          if git ls-remote --exit-code --heads origin data > /dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add -B data data FETCH_HEAD
+          elif [ $? -eq 2 ]; then
+            git worktree add --orphan -b data data
+          else
+            exit 1
+          fi
+
+      - run: pnpm test
+      - run: pnpm typecheck
+
+      - run: pnpm data | tee "$RUNNER_TEMP/data.log"
+        shell: bash
+        env:
+          ACCEPT_SOURCE: ${{ inputs.accept }}
+
+      - name: Build
+        run: |
+          version=${TAG#v}
+          printf '{"version":"%s","tag":"%s","commit":"%s"}\n' "${version%.dev}" "$TAG" "$(git rev-parse HEAD)" > public/version.json
+          if [ "$TARGET" = development ]; then export CLOUDFLARE_ENV=dev; fi
+          pnpm build
+      - run: ./smoke.sh
+
+      # The data branch is shared state: only production writes it.
+      - name: Save the data
+        if: env.TARGET == 'production'
+        run: |
+          cd data
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "data: update $(date -u +%FT%RZ)" || exit 0
+          git push origin data
+
+      - name: Publish
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Verify the live site
+        run: |
+          for _ in $(seq 30); do
+            if curl -fsS "$URL/version.json" | grep -qF "\"tag\":\"$TAG\"" \
+              && curl -fsS -d '{"ip":"8.8.8.8"}' "$URL/api/v1/check" | grep -qF '"listed"'; then
+              echo "$TAG is live at $URL"
+              {
+                echo "### $TAG deployed to $TARGET"
+                echo "- URL: $URL"
+                echo "- Commit: $(git rev-parse HEAD)"
+                echo "- Data: $(tail -1 "$RUNNER_TEMP/data.log")"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$URL is not serving $TAG"
+          exit 1
+
+      # Runs last so a failure notifies (GitHub email) without blocking publication.
+      - name: Report failing or outdated sources
+        run: |
+          if ! grep -qF '{"failed":[],"stale":[]}' "$RUNNER_TEMP/data.log"; then
+            echo "::error::Some sources are failing or outdated: $(tail -1 "$RUNNER_TEMP/data.log")"
+            exit 1
+          fi

@@ -6,7 +6,8 @@ import { gzipSync } from 'node:zlib'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { decodeIndex } from '../lib/index.ts'
 import { parseIp } from '../lib/ip.ts'
-import { build } from '../pipeline/build.ts'
+import { fileURLToPath } from 'node:url'
+import { build, readOverrides } from '../pipeline/build.ts'
 import type { SourceName } from '../pipeline/sources.ts'
 
 const v4 = (n: number) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.')
@@ -150,4 +151,11 @@ describe('build', () => {
     expect((await run()).failed.map((f) => f.source)).toEqual(['tor'])
     expect((await run('2026-12-28T12:00:00Z', ['tor'])).failed).toEqual([])
   }, 90_000)
+})
+
+describe('repository overrides', () => {
+  // The deployment takes these from `dev`, so a bad line must be caught in the pull request.
+  test('parse', () => {
+    expect(() => readOverrides(fileURLToPath(new URL('../overrides', import.meta.url)))).not.toThrow()
+  })
 })
