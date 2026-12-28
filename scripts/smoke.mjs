@@ -31,6 +31,7 @@ try {
   await check('invalid IP', 'invalid_ip', '/api/v1/check', { body: { ip: 'nope' } })
   await check('GET not allowed', '405 Method Not Allowed', '/api/v1/check')
   await check('unknown route', '404 Not Found', '/no-existe')
+  await check('scheduled handler', '"outcome":"ok"', '/cdn-cgi/local/scheduled?format=json')
   await check('home', '200 OK', '/')
   await check('docs', '200 OK', '/docs', { follow: true })
   await check('home in English', 'Who is really behind that IP?', '/')
