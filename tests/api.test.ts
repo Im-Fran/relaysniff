@@ -178,6 +178,17 @@ describe('reported IPs', () => {
     expect((await make({ loadList: async () => null }).request('/lists/v1/bot.txt')).status).toBe(503)
   })
 
+  test('are rate limited and read from storage once per period', async () => {
+    let reads = 0
+    const app = make({ loadList: async () => (reads++, '# list\n') })
+    await app.request('/lists/v1/bot.txt')
+    await app.request('/lists/v1/bot.txt')
+    expect(reads).toBe(1)
+    const limited = await make({ limit: async () => false, loadList: async () => '' }).request('/lists/v1/bot.txt')
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get('retry-after')).toBe('60')
+  })
+
   test('are cached for a while, including their absence', async () => {
     let time = 0
     let calls = 0

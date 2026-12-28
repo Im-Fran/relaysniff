@@ -105,11 +105,17 @@ export function createApi(deps: {
     return fail(c, 405, 'method_not_allowed', 'Use POST.')
   })
   for (const category of REPORT_CATEGORIES) {
+    // Unlike the static lists, these run the Worker: limited, and read from KV once a minute.
+    const load = cacheFor(async () => (await deps.loadList?.(category)) ?? null, 60_000)
     app.get(`/lists/v1/${category}.txt`, async (c) => {
-      const list = await deps.loadList?.(category).catch(() => null)
       // `public/_headers` does not reach Worker responses.
       c.header('Access-Control-Allow-Origin', '*')
       c.header('X-Content-Type-Options', 'nosniff')
+      if (!(await deps.limit(rateKey(c.req.header('cf-connecting-ip'))))) {
+        c.header('Retry-After', '60')
+        return fail(c, 429, 'rate_limited', 'Too many requests. The list changes every 5 minutes at most.')
+      }
+      const list = await load().catch(() => null)
       if (list == null) return fail(c, 503, 'reports_unavailable', 'Reports are unavailable, try again later.')
       c.header('Cache-Control', 'public, max-age=60')
       return c.text(list)

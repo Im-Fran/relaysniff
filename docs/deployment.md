@@ -67,7 +67,8 @@ keeps working on the newer schema.
    `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Do not store them as repository secrets.
 4. **Tag ruleset** on `v*`: no updates, no deletions. Only the owner has write access, so only they can create tags.
 5. **WAF rate limiting rule** in the zone: path `/api/v1/check`, 30 requests per 10 s per IP, block for 10 s. It matches
-   by path, so it covers both destinations.
+   by path, so it covers both destinations. The zone allows a single rule: include `/api/v1/reports`, `/lists/v1/bot.txt` and
+   `/lists/v1/spam.txt` in its expression, since those also run the Worker.
 
 Do not connect Workers Builds or any other integration to this repository: it would publish twice.
 6. **Reports storage.** Create it, then replace the placeholder ids in `wrangler.jsonc` with the ones printed. A

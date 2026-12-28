@@ -65,7 +65,7 @@ export function DocsEs() {
       </p>
       <h3>Cuándo se lista una dirección</h3>
       <p>
-        Cuando, en 24 horas, la reportan al menos 5 usuarios desde redes distintas y el total llega a 10, contando las redes anónimas. Sale cuando dejan de llegar reportes. La lista se rehace cada 5 minutos y también está en <a href="/lists/v1/bot.txt">bot.txt</a> y <a href="/lists/v1/spam.txt">spam.txt</a>. Son señales de la comunidad, no pruebas.
+        Cuando, en 24 horas, la reportan al menos 5 usuarios desde redes distintas y el total llega a 10, contando las redes anónimas. El reporte anónimo aún no está abierto, así que por ahora hacen falta 10 usuarios. Sale cuando dejan de llegar reportes. La lista se rehace cada 5 minutos y también está en <a href="/lists/v1/bot.txt">bot.txt</a> y <a href="/lists/v1/spam.txt">spam.txt</a>. Son señales de la comunidad, no pruebas.
       </p>
       <h3>Errores al reportar</h3>
       <table>

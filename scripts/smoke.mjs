@@ -11,7 +11,11 @@ const url = 'http://localhost:4173'
 
 // Five accounts and five anonymous networks report one address: exactly the listing rule.
 const reported = '203.0.114.7'
-const wrangler = (...args) => execFileSync('pnpm', ['exec', 'wrangler', 'd1', ...args, '--local', '--config', 'wrangler.jsonc'], { stdio: 'pipe' })
+// Seed the database of the environment that was built: each one binds its own.
+const { targetEnvironment } = JSON.parse(readFileSync('dist/server/wrangler.json', 'utf8'))
+const environment = targetEnvironment ? ['--env', targetEnvironment] : []
+const wrangler = (...args) =>
+  execFileSync('pnpm', ['exec', 'wrangler', 'd1', ...args, '--local', '--config', 'wrangler.jsonc', ...environment], { stdio: 'pipe' })
 wrangler('migrations', 'apply', 'DB')
 const now = Math.floor(Date.now() / 1000)
 const seed = [1, 2, 3, 4, 5].flatMap((i) => [

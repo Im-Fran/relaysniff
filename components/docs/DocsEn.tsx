@@ -65,7 +65,7 @@ export function DocsEn() {
       </p>
       <h3>When an address gets listed</h3>
       <p>
-        When, within 24 hours, at least 5 reporters on different networks report it and the total reaches 10, counting anonymous networks. It drops out when the reports stop. The list is rebuilt every 5 minutes and is also at <a href="/lists/v1/bot.txt">bot.txt</a> and <a href="/lists/v1/spam.txt">spam.txt</a>. These are community signals, not proof.
+        When, within 24 hours, at least 5 reporters on different networks report it and the total reaches 10, counting anonymous networks. Anonymous reporting is not open yet, so for now it takes 10 reporters. It drops out when the reports stop. The list is rebuilt every 5 minutes and is also at <a href="/lists/v1/bot.txt">bot.txt</a> and <a href="/lists/v1/spam.txt">spam.txt</a>. These are community signals, not proof.
       </p>
       <h3>Report errors</h3>
       <table>
