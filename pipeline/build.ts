@@ -160,7 +160,7 @@ function readRanges(file: string): Range[] {
   })
 }
 
-function readOverrides(dir: string) {
+export function readOverrides(dir: string) {
   const add: Record<SourceName, Range[]> = { tor: [], proxy: [], vpn: [], hosting: [] }
   for (const line of lines(join(dir, 'add.txt'))) {
     const [category, cidr, ...rest] = line.split(/\s+/)
