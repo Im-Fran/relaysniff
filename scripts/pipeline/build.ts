@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
-import { CATEGORIES, encodeIndex } from '../../shared/index.ts'
+import { SOURCE_CATEGORIES, encodeIndex } from '../../shared/index.ts'
 import { SITE_URL } from '../../shared/site.ts'
 import { coverage, flatten, merge, parseCidr, SPECIAL, subtract, toCidrs, type Range } from './ranges.ts'
 import { parseOpenAsn, parseProxies, parseTor, validate, type Previous, type ProxyHistory, type SourceName } from './sources.ts'
@@ -96,7 +96,7 @@ export async function build(opts: {
   const failed: { source: SourceName; reason: string }[] = []
   const data = {} as Record<SourceName, Range[]>
   const fresh = new Set<SourceName>()
-  for (const source of CATEGORIES) {
+  for (const source of SOURCE_CATEGORIES) {
     const previousHistory = history
     try {
       const { ranges, updatedAt, hash } = await loaders[source]()
@@ -124,14 +124,14 @@ export async function build(opts: {
   writeFileSync(join(stateDir, 'proxy-history.json'), `${JSON.stringify(history, null, 1)}\n`)
 
   const final = {} as Record<SourceName, Range[]>
-  for (const source of CATEGORIES) final[source] = subtract(merge([...data[source], ...overrides.add[source]]), [...overrides.allow, ...SPECIAL])
+  for (const source of SOURCE_CATEGORIES) final[source] = subtract(merge([...data[source], ...overrides.add[source]]), [...overrides.allow, ...SPECIAL])
 
   const lists = join(outDir, 'lists/v1')
   mkdirSync(lists, { recursive: true })
   mkdirSync(join(outDir, 'data'), { recursive: true })
   const categories: Record<string, { updated_at: string; ranges: number; stale: boolean }> = {}
   const stale: SourceName[] = []
-  for (const source of CATEGORIES) {
+  for (const source of SOURCE_CATEGORIES) {
     const updated_at = state[source]!.updated_at
     const outdated = now.getTime() - Date.parse(updated_at) > MAX_AGE_HOURS[source] * 3_600_000
     if (outdated) stale.push(source)
@@ -142,8 +142,11 @@ export async function build(opts: {
   writeFileSync(join(lists, 'meta.json'), `${JSON.stringify({ updated_at: now.toISOString(), license: 'CC-BY-4.0', categories }, null, 2)}\n`)
   copyFileSync(fileURLToPath(new URL('notice.txt', import.meta.url)), join(lists, 'NOTICE.txt'))
   // The API reports the date of the oldest category, so it never looks fresher than it is.
-  const oldest = new Date(Math.min(...CATEGORIES.map((c) => Date.parse(state[c]!.updated_at))))
+  const oldest = new Date(Math.min(...SOURCE_CATEGORIES.map((c) => Date.parse(state[c]!.updated_at))))
   writeFileSync(join(outDir, 'data/index.bin'), encodeIndex(flatten(final), oldest))
+  // The reports cron must never list an allowed address.
+  const allow = merge(overrides.allow).map((r) => [r.v, `${r.start}`, `${r.end}`])
+  writeFileSync(join(outDir, 'data/allow.json'), JSON.stringify(allow))
 
   return { failed, stale }
 }
@@ -165,7 +168,7 @@ export function readOverrides(dir: string) {
   for (const line of lines(join(dir, 'add.txt'))) {
     const [category, cidr, ...rest] = line.split(/\s+/)
     const range = parseCidr(cidr ?? '')
-    if (!CATEGORIES.includes(category as SourceName) || !range || rest.length > 0) throw new Error(`invalid line in add.txt: ${line}`)
+    if (!SOURCE_CATEGORIES.includes(category as SourceName) || !range || rest.length > 0) throw new Error(`invalid line in add.txt: ${line}`)
     add[category as SourceName].push(range)
   }
   return { add, allow: readRanges(join(dir, 'allow.txt')) }

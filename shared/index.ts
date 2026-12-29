@@ -7,7 +7,13 @@
  */
 import type { Ip } from './ip.ts'
 
-export const CATEGORIES = ['tor', 'proxy', 'vpn', 'hosting'] as const // order defines the bit
+/** Categories the pipeline builds from external sources. */
+export const SOURCE_CATEGORIES = ['tor', 'proxy', 'vpn', 'hosting'] as const
+/** Categories that come from community reports. */
+export const REPORT_CATEGORIES = ['bot', 'spam'] as const
+export const CATEGORIES = [...SOURCE_CATEGORIES, ...REPORT_CATEGORIES] as const // order defines the bit
+export type SourceCategory = (typeof SOURCE_CATEGORIES)[number]
+export type ReportCategory = (typeof REPORT_CATEGORIES)[number]
 export type Category = (typeof CATEGORIES)[number]
 export type Index = { updatedAt: Date; lookup(ip: Ip): Category[] }
 

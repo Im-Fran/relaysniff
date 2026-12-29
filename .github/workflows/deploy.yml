@@ -110,6 +110,16 @@ jobs:
             commit -m "data: update $(date -u +%FT%RZ)" || exit 0
           git push origin data
 
+      # Migrations only add, so an older tag keeps working on the new schema.
+      - name: Migrate the reports database
+        run: |
+          args=(--remote --config wrangler.jsonc)
+          if [ "$TARGET" = development ]; then args+=(--env dev); fi
+          pnpm exec wrangler d1 migrations apply DB "${args[@]}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Publish
         run: pnpm exec wrangler deploy
         env:

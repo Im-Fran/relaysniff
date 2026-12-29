@@ -1,13 +1,13 @@
 import { CATEGORIES } from '../../shared/index.ts'
 import { messages } from '../../shared/i18n.ts'
 import { REPO_URL } from '../../shared/site.ts'
-import { curl, java, javascript, python, response } from './examples.ts'
+import { curl, java, javascript, python, report, response } from './examples.ts'
 
 export function DocsEs() {
   return (
     <>
       <h1>Documentación</h1>
-      <p className="lead">Sin registro ni clave. La versión 1 de la API es estable.</p>
+      <p className="lead">Consultar no requiere registro ni clave. La versión 1 de la API es estable.</p>
 
       <h2>Consultar una IP</h2>
       <p>
@@ -55,6 +55,44 @@ export function DocsEs() {
         </tbody>
       </table>
 
+      <h2>Reportar una IP</h2>
+      <p>
+        <code>POST /api/v1/reports</code> con un token. Por ahora los tokens se entregan a mano; todavía no hay registro.
+      </p>
+      <pre>{report}</pre>
+      <p>
+        <code>category</code> es <code>bot</code> o <code>spam</code>. La dirección debe ser pública; en IPv6 se reporta y se lista el bloque /64. La respuesta es <code>202 {'{"accepted":true}'}</code> y no dice si la dirección está listada. El límite es de 60 reportes por minuto por cuenta.
+      </p>
+      <h3>Cuándo se lista una dirección</h3>
+      <p>
+        Cuando, en 24 horas, la reportan al menos 5 usuarios desde redes distintas y el total llega a 10, contando las redes anónimas. El reporte anónimo aún no está abierto, así que por ahora hacen falta 10 usuarios. Sale cuando dejan de llegar reportes. La lista se rehace cada 5 minutos y también está en <a href="/lists/v1/bot.txt">bot.txt</a> y <a href="/lists/v1/spam.txt">spam.txt</a>. Son señales de la comunidad, no pruebas.
+      </p>
+      <h3>Errores al reportar</h3>
+      <table>
+        <tbody>
+          <tr>
+            <td><code>400 invalid_ip</code></td>
+            <td>No es una IPv4 o IPv6 pública.</td>
+          </tr>
+          <tr>
+            <td><code>400 invalid_category</code></td>
+            <td>La categoría no es <code>bot</code> ni <code>spam</code>.</td>
+          </tr>
+          <tr>
+            <td><code>401 invalid_token</code></td>
+            <td>Token ausente, desconocido o revocado.</td>
+          </tr>
+          <tr>
+            <td><code>429 rate_limited</code></td>
+            <td>Has superado el límite. Espera lo que indica Retry-After.</td>
+          </tr>
+          <tr>
+            <td><code>503 reports_unavailable</code></td>
+            <td>Ahora no se pueden recibir reportes.</td>
+          </tr>
+        </tbody>
+      </table>
+
       <h2>Límites</h2>
       <p>
         120 consultas por minuto y 30 cada 10 segundos por IP de origen (en IPv6, por bloque /64). El corte de 10 segundos lo aplica el firewall y responde 429 sin JSON. El servicio
@@ -83,7 +121,7 @@ export function DocsEs() {
 
       <h2>Privacidad</h2>
       <p>
-        La IP que consultas solo está en memoria mientras se responde: no hay base de datos ni registros de la aplicación. Cloudflare, que aloja el servicio, procesa el tráfico y ve la IP
+        La IP que consultas solo está en memoria mientras se responde: no se guarda y no hay registros de la aplicación. Las direcciones que reportas se guardan hasta 7 días, con un hash con clave de la red desde la que reportas. Cloudflare, que aloja el servicio, procesa el tráfico y ve la IP
         desde la que llamas. Si no quieres enviar direcciones de tus usuarios, usa las listas.
       </p>
 
