@@ -71,8 +71,8 @@ keeps working on the newer schema.
    `/lists/v1/spam.txt` in its expression, since those also run the Worker.
 
 Do not connect Workers Builds or any other integration to this repository: it would publish twice.
-6. **Reports storage.** Create it, then replace the placeholder ids in `wrangler.jsonc` with the ones printed. A
-   deployment fails until they are real.
+6. **Reports storage.** Already created, with its ids in `wrangler.jsonc`. Only for another account: create it again
+   and replace those ids with the ones printed.
 
    ```bash
    pnpm exec wrangler d1 create relaysniff-reports

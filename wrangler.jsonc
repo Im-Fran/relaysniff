@@ -15,8 +15,8 @@
     { "name": "REPORT_LIMITER", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } },
     { "name": "REPORT_CALLER_LIMITER", "namespace_id": "1005", "simple": { "limit": 120, "period": 60 } }
   ],
-  "d1_databases": [{ "binding": "DB", "database_name": "relaysniff-reports", "database_id": "00000000-0000-0000-0000-000000000001" }],
-  "kv_namespaces": [{ "binding": "REPORTS", "id": "00000000000000000000000000000001" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "relaysniff-reports", "database_id": "f4c45cac-e901-421a-9f21-43a5191542df" }],
+  "kv_namespaces": [{ "binding": "REPORTS", "id": "023a3a2c93ee42efb75f176ec41b1355" }],
   "vars": { "REPORT_WINDOW_HOURS": 24, "REPORT_MIN_REPORTERS": 5, "REPORT_MIN_TOTAL": 10 },
   "env": {
     "dev": {
@@ -28,8 +28,8 @@
         { "name": "REPORT_LIMITER", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } },
         { "name": "REPORT_CALLER_LIMITER", "namespace_id": "1006", "simple": { "limit": 120, "period": 60 } }
       ],
-      "d1_databases": [{ "binding": "DB", "database_name": "relaysniff-dev-reports", "database_id": "00000000-0000-0000-0000-000000000002" }],
-      "kv_namespaces": [{ "binding": "REPORTS", "id": "00000000000000000000000000000002" }],
+      "d1_databases": [{ "binding": "DB", "database_name": "relaysniff-dev-reports", "database_id": "ab305fda-6497-4b42-afac-89ad24008ec0" }],
+      "kv_namespaces": [{ "binding": "REPORTS", "id": "420296279b7b4fa7a52c30625e446b1c" }],
       "vars": { "REPORT_WINDOW_HOURS": 24, "REPORT_MIN_REPORTERS": 5, "REPORT_MIN_TOTAL": 10 }
     }
   }
