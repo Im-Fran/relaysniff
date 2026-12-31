@@ -3,6 +3,7 @@ import { usePageContext } from 'vike-react/usePageContext'
 import { localizedPath } from '../shared/i18n.ts'
 import { REPO_URL } from '../shared/site.ts'
 import { useI18n } from '../components/useI18n.ts'
+import { Mark } from '../components/Mark.tsx'
 import '@fontsource-variable/sora'
 import './style.css'
 
@@ -25,9 +26,13 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <header>
-        <a className="brand" href={href('/')}>relaysniff</a>
+        <a className="brand" href={href('/')}>
+          <Mark />
+          <span>Relay<b>Sniff</b></span>
+        </a>
         <nav aria-label={t.nav.main}>
           <a href={href('/docs')}>{t.nav.docs}</a>
+          <a href={href('/brand')}>{t.nav.brand}</a>
           <a href={REPO_URL}>{t.nav.code}</a>
           <a href={localizedPath(other, urlPathname)} lang={other} hrefLang={other}>{t.nav.language}</a>
           <button type="button" className="theme" onClick={toggleTheme}>

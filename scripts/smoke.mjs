@@ -57,6 +57,10 @@ try {
   await check('home in English', 'Who is really behind that IP?', '/')
   await check('home in Spanish', '¿Quién está detrás de esa IP?', '/es/')
   await check('Spanish docs', 'lang="es"', '/es/docs/')
+  await check('brand page', '/brand/logo-horizontal.svg', '/brand', { follow: true })
+  await check('brand page in Spanish', 'lang="es"', '/es/brand/')
+  await check('Open Graph image', '/og-es.png"', '/es/')
+  await check('brand asset', 'image/png', '/og.png')
   await check('list with CORS', 'Access-Control-Allow-Origin: *', '/lists/v1/tor.txt')
 } catch (error) {
   // Closing the preview exits with 0 and would hide the failure from CI.

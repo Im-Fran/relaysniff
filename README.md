@@ -1,6 +1,9 @@
 <div align="center">
 
-# 📡 relaysniff
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <img src=".github/assets/banner-light.svg" alt="RelaySniff: who is really behind that IP? Tor, proxy, VPN or hosting" width="100%">
+</picture>
 
 **A free public service that tells whether an IP address is Tor, a proxy, a VPN or a hosting provider.**
 
@@ -14,7 +17,7 @@
 
 ## 📖 Overview
 
-relaysniff answers one question about an IPv4 or IPv6 address: does it come from an anonymising network or a data
+RelaySniff answers one question about an IPv4 or IPv6 address: does it come from an anonymising network or a data
 centre? Use it through the API, or download the lists and match on your own side. There is no sign-up for checking, and
 checked addresses are never stored.
 
@@ -155,7 +158,7 @@ Found a vulnerability? Please read the [Security Policy](.github/SECURITY.md) be
 
 ## 📄 License
 
-Code: [MIT](LICENSE). Lists: [CC BY 4.0](LICENSE-DATA.md).
+Code: [MIT](LICENSE). Lists: [CC BY 4.0](LICENSE-DATA.md). Logo and usage rules: [brand page](https://relaysniff.franciscosolis.cl/brand).
 
 ---
 
