@@ -94,6 +94,7 @@ pnpm exec wrangler d1 migrations apply DB --local --config wrangler.jsonc
 ```
 
 `node scripts/create-token.ts "name"` prints a token and the command that registers it (add `--local`).
+`pnpm tokens` opens a terminal UI to create, reset, rename and ban them.
 
 ### Commands
 

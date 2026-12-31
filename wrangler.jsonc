@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "relaysniff",
+  "account_id": "7e9888a3e347f55f7a576ff1a86f460d",
   "main": "server/worker.ts",
   "triggers": { "crons": ["*/5 * * * *"] },
   "compatibility_date": "2026-12-01",

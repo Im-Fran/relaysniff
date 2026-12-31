@@ -93,7 +93,9 @@ Do not connect Workers Builds or any other integration to this repository: it wo
 
 The listing rule is in the `REPORT_*` variables of `wrangler.jsonc`.
 
-Issue a token (each one is a separate reporter, so give one per person, not one per server):
+Manage tokens (create, reset, rename, ban) with `pnpm tokens`, which asks which database to use.
+
+Or issue one by hand (each one is a separate reporter, so give one per person, not one per server):
 
 ```bash
 node scripts/create-token.ts "name"
