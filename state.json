@@ -1,15 +1,15 @@
 {
   "tor": {
-    "updated_at": "2026-12-31T21:00:00.000Z",
+    "updated_at": "2026-12-31T22:00:00.000Z",
     "count": 1099,
     "coverage4": 1361,
     "coverage6": 1058
   },
   "proxy": {
-    "updated_at": "2026-12-31T22:12:33.577Z",
-    "hash": "4d6b5b44916913eca3daed8f7f554ce676e62c167892d97b1c52be9eb84ef678",
-    "count": 2756,
-    "coverage4": 2784,
+    "updated_at": "2026-12-31T23:41:15.787Z",
+    "hash": "51f254c8e38b168bed283262c01d8ae8f5d8e4186023439bffe2b4596be40f00",
+    "count": 3856,
+    "coverage4": 3921,
     "coverage6": 0
   },
   "vpn": {
