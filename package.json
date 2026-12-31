@@ -13,6 +13,7 @@
     "data": "node scripts/pipeline/build.ts",
     "smoke": "node scripts/smoke.mjs",
     "release": "node scripts/release-tag.mjs",
+    "tokens": "node scripts/tokens.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
